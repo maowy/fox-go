@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="dsh-design" content="app">
+<meta name="theme-color" content="#FDF6E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小狐狸围棋">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>小狐狸围棋</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9l5 5M21 9l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.2-.9L12 2.8z" fill="currentColor"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 16v-4M12 16V8M16 16v-6M20 16V6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3v4M16 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.2 14.5a6 6 0 116.6 0c-.8.6-1.3 1.5-1.3 2.5h-4c0-1-.5-1.9-1.3-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h9a6 6 0 016 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.2 4L17 13H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9.5a4 4 0 010 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+  <symbol id="i-first" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-last" viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10V8a3.5 3.5 0 017 0v2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0V4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 6H5v2a3 3 0 003 3M16 6h3v2a3 3 0 01-3 3M12 13v4M9 21h6M10 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2 1.8 2.3C11.5 8 11 5.5 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 8l4 3 4-6 4 6 4-3-2 11H6L4 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-stone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/><circle cx="9.5" cy="9.5" r="2" fill="#fff" opacity=".35"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7z" fill="currentColor"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><path d="M5 17h6M3 13h5M13 5l6 7-6 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8.5 7.5L12 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="14" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 21v-7h6v7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-fox" viewBox="0 0 120 120">
+    <path d="M18 44 L14 8 L46 26 Z" fill="#F28C45" stroke="#2C2A26" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M102 44 L106 8 L74 26 Z" fill="#F28C45" stroke="#2C2A26" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M24 30 L22 16 L38 26 Z" fill="#FFC9B0"/>
+    <path d="M96 30 L98 16 L82 26 Z" fill="#FFC9B0"/>
+    <path d="M24 44 C24 28 40 20 60 20 C80 20 96 28 96 44 C96 66 82 86 60 86 C38 86 24 66 24 44 Z" fill="#F79A4D" stroke="#2C2A26" stroke-width="4"/>
+    <path d="M30 52 C36 64 46 72 60 72 C74 72 84 64 90 52 C82 60 72 64 60 64 C48 64 38 60 30 52 Z" fill="#FFF4E4"/>
+    <ellipse cx="44" cy="48" rx="4.5" ry="5.5" fill="#2C2A26"/>
+    <ellipse cx="76" cy="48" rx="4.5" ry="5.5" fill="#2C2A26"/>
+    <circle cx="45.5" cy="46" r="1.5" fill="#fff"/>
+    <circle cx="77.5" cy="46" r="1.5" fill="#fff"/>
+    <path d="M56 64 L64 64 L60 69 Z" fill="#2C2A26"/>
+    <path d="M60 69 C60 74 55 77 51 74" stroke="#2C2A26" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M60 69 C60 74 65 77 69 74" stroke="#2C2A26" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="33" cy="60" rx="7" ry="4" fill="#FFB3A0" opacity=".75"/>
+    <ellipse cx="87" cy="60" rx="7" ry="4" fill="#FFB3A0" opacity=".75"/>
+  </symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <button class="icon-btn" id="btn-back" aria-label="返回" hidden><svg><use href="#i-back"></use></svg></button>
+    <button class="icon-btn" id="btn-home" aria-label="回首页" hidden><svg><use href="#i-home"></use></svg></button>
+    <div class="brand-mini"><svg class="brand-fox"><use href="#i-fox"></use></svg><span id="top-title">小狐狸围棋</span></div>
+    <button class="icon-btn" id="btn-sound" aria-label="声音开关"><svg><use href="#i-sound"></use></svg></button>
+  </header>
+
+  <main id="main">
+    <section id="screen-home" class="screen active" data-screen="home">
+      <div class="home-hero">
+        <div class="home-copy">
+          <span class="eyebrow">今天也来下一盘吧</span>
+          <h1>小狐狸<br>围棋</h1>
+          <p>每天十分钟，和狐狸一起变厉害</p>
+        </div>
+        <div class="home-fox"><svg><use href="#i-fox"></use></svg></div>
+      </div>
+
+      <div class="stage-card" id="stage-card">
+        <div class="stage-top">
+          <span class="pill" id="stage-pill">第 1 关</span>
+          <span class="star-chip"><svg><use href="#i-star"></use></svg><b id="star-count">0</b></span>
+        </div>
+        <div class="stage-main">
+          <div class="stage-orb" id="stage-orb">1</div>
+          <div class="stage-copy">
+            <h2 id="stage-title">5 路小棋盘</h2>
+            <p id="stage-desc">和小猫咪下一盘</p>
+          </div>
+        </div>
+        <div class="stage-goal-row">
+          <div class="stage-bar"><i id="stage-progress-fill"></i></div>
+          <span id="stage-goal">再赢 2 盘升级</span>
+        </div>
+        <button class="btn btn-primary btn-xl" id="btn-play">开始下棋</button>
+        <p class="stage-tip" id="stage-tip"></p>
+      </div>
+
+      <div class="stage-path" id="stage-path" aria-label="关卡地图"></div>
+
+      <div class="quick-row">
+        <button class="quick-card" id="btn-drills">
+          <span class="quick-icon tone-orange"><svg><use href="#i-target"></use></svg></span>
+          <span class="quick-copy"><b>每日小挑战</b><small id="drill-status">3 道题</small></span>
+        </button>
+        <button class="quick-card" id="btn-progress">
+          <span class="quick-icon tone-blue"><svg><use href="#i-chart"></use></svg></span>
+          <span class="quick-copy"><b>我的成长</b><small id="progress-status">0 枚徽章</small></span>
+        </button>
+      </div>
+
+      <button class="weekly-strip" id="btn-report">
+        <span class="quick-icon tone-green"><svg><use href="#i-calendar"></use></svg></span>
+        <span class="quick-copy"><b>家长周报</b><small id="weekly-status">每周日看总结</small></span>
+        <svg class="chev"><use href="#i-chev"></use></svg>
+      </button>
+
+      <div class="home-foot">
+        <button class="text-btn" id="btn-howto">怎么玩？</button>
+        <span class="dot-sep">·</span>
+        <button class="text-btn" id="btn-parent">家长设置</button>
+      </div>
+    </section>
+
+    <section id="screen-game" class="screen" data-screen="game">
+      <div class="game-meta">
+        <div class="player-chip">
+          <span class="chip-stone black"></span>
+          <span class="chip-name">你</span>
+          <b id="you-caps">0</b>
+        </div>
+        <div class="turn-chip" id="turn-chip">轮到你</div>
+        <div class="player-chip">
+          <span class="chip-stone white"></span>
+          <span class="chip-name" id="ai-name">小猫咪</span>
+          <b id="ai-caps">0</b>
+        </div>
+      </div>
+
+      <div class="board-frame">
+        <div id="game-board" class="board" aria-label="围棋棋盘"></div>
+      </div>
+
+      <div class="coach-line">
+        <div class="coach-face"><svg><use href="#i-fox"></use></svg></div>
+        <div class="coach-bubble">
+          <p id="coach-text">你执黑棋，先下。点一个空点试试。</p>
+          <button class="speak-btn" id="btn-speak" aria-label="再听一遍"><svg><use href="#i-speaker"></use></svg></button>
+        </div>
+      </div>
+
+      <div class="game-actions">
+        <button class="tool-btn" id="btn-hint"><svg><use href="#i-bulb"></use></svg><span>提示</span></button>
+        <button class="tool-btn" id="btn-undo"><svg><use href="#i-undo"></use></svg><span>悔棋</span></button>
+        <button class="tool-btn" id="btn-pass"><svg><use href="#i-pause"></use></svg><span>停一手</span></button>
+        <button class="tool-btn" id="btn-end"><svg><use href="#i-flag"></use></svg><span>结束</span></button>
+      </div>
+    </section>
+
+    <section id="screen-review" class="screen" data-screen="review">
+      <div class="screen-head">
+        <h2>复盘这盘棋</h2>
+        <p id="review-sub">一共 0 手</p>
+      </div>
+      <div class="board-frame board-small">
+        <div id="review-board" class="board" aria-label="复盘棋盘"></div>
+      </div>
+      <div class="review-nav">
+        <button class="round-btn" id="rev-first" aria-label="回到开头"><svg><use href="#i-first"></use></svg></button>
+        <button class="round-btn" id="rev-prev" aria-label="上一手"><svg><use href="#i-prev"></use></svg></button>
+        <span class="step-chip" id="rev-step">第 0 手</span>
+        <button class="round-btn" id="rev-next" aria-label="下一手"><svg><use href="#i-next"></use></svg></button>
+        <button class="round-btn" id="rev-last" aria-label="最后一手"><svg><use href="#i-last"></use></svg></button>
+      </div>
+      <div class="review-note" id="review-note">
+        <span class="note-tag" id="review-tag">开局</span>
+        <p id="review-text">点「下一手」，一手一手看。</p>
+      </div>
+      <div class="key-moments" id="key-moments"></div>
+      <div class="lesson-card" id="lesson-card"></div>
+      <div class="row-btns">
+        <button class="btn btn-primary" id="rev-again">再下一盘</button>
+        <button class="btn btn-ghost" id="rev-home">回首页</button>
+      </div>
+    </section>
+
+    <section id="screen-progress" class="screen" data-screen="progress">
+      <div class="screen-head">
+        <h2>我的成长</h2>
+        <p>每一次落子，都算数</p>
+      </div>
+      <div class="level-card" id="level-card"></div>
+      <div class="panel">
+        <div class="panel-head"><h3>四项小本领</h3><span class="panel-note" id="skills-note"></span></div>
+        <div id="skills-list" class="skills-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>徽章墙</h3><span class="panel-note" id="badge-count">0 / 10</span></div>
+        <div id="badge-grid" class="badge-grid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>最近下过的棋</h3></div>
+        <div id="recent-games" class="recent-list"></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="btn-report2">看家长周报</button>
+      <div class="row-btns">
+        <button class="btn btn-ghost" id="btn-settings">家长设置</button>
+      </div>
+    </section>
+
+    <section id="screen-report" class="screen" data-screen="report">
+      <div class="report-head">
+        <div>
+          <span class="eyebrow">给爸爸妈妈</span>
+          <h2 id="report-title">本周小报告</h2>
+          <p id="report-range"></p>
+        </div>
+        <div class="week-switch">
+          <button class="round-btn small" id="week-prev" aria-label="上一周"><svg><use href="#i-prev"></use></svg></button>
+          <span id="week-label">本周</span>
+          <button class="round-btn small" id="week-next" aria-label="下一周"><svg><use href="#i-next"></use></svg></button>
+        </div>
+      </div>
+      <div id="report-body" class="report-body"></div>
+      <div class="report-actions">
+        <button class="btn btn-primary" id="btn-copy-report"><svg class="btn-ico"><use href="#i-share"></use></svg>复制报告</button>
+        <button class="btn btn-ghost" id="btn-print-report"><svg class="btn-ico"><use href="#i-print"></use></svg>打印 / 存 PDF</button>
+      </div>
+      <p class="report-foot">报告只保存在这台设备上；如果开启了家庭棋室，也会同步到家里的小服务器。</p>
+    </section>
+
+    <section id="screen-drill" class="screen" data-screen="drill">
+      <div class="screen-head">
+        <h2>每日小挑战</h2>
+        <p id="drill-sub">3 道题，练一练吃子和逃跑</p>
+      </div>
+      <div class="drill-progress" id="drill-progress"></div>
+      <div class="drill-card">
+        <div class="drill-top">
+          <span class="pill" id="drill-label">第 1 题</span>
+          <span class="drill-star" id="drill-star"></span>
+        </div>
+        <h3 id="drill-instruction">题目加载中…</h3>
+        <div class="board-frame board-small">
+          <div id="drill-board" class="board" aria-label="练习题棋盘"></div>
+        </div>
+        <p class="drill-hint" id="drill-hint"></p>
+        <div class="drill-feedback" id="drill-feedback"></div>
+        <button class="btn btn-primary" id="btn-drill-next" hidden>下一题</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="result-root" class="overlay hidden" role="dialog" aria-modal="true"></div>
+<div id="sheet-root" class="sheet-root hidden"></div>
+<div id="tutorial" class="tutorial hidden" role="dialog" aria-modal="true">
+  <div class="tutorial-card">
+    <div class="tutorial-top">
+      <div class="tutorial-fox"><svg><use href="#i-fox"></use></svg></div>
+      <span class="tutorial-count" id="tut-count">1 / 3</span>
+    </div>
+    <h2 id="tut-title">气，就是棋子的呼吸</h2>
+    <div class="tut-demo" id="tut-demo"></div>
+    <p id="tut-text">棋子旁边连着的空点，就叫「气」。气被堵住，棋子就危险了。</p>
+    <button class="btn btn-primary btn-block" id="tut-next">知道啦</button>
+    <button class="text-btn" id="tut-skip">先跳过</button>
+  </div>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/drills.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

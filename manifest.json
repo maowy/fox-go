@@ -1,0 +1,15 @@
+{
+  "name": "小狐狸围棋",
+  "short_name": "小狐狸围棋",
+  "description": "和狐狸教练一起学围棋，5 岁小朋友的启蒙棋室。",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FDF6E8",
+  "theme_color": "#FDF6E8",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

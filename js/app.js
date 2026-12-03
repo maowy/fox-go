@@ -1343,6 +1343,42 @@
     return '只保存在这台设备';
   }
 
+  function exportState() {
+    const payload = {
+      app: '小狐狸围棋',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `小狐狸围棋-记录-${Coach.dateKey(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('已导出备份文件');
+  }
+
+  async function importStateFile(file) {
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const raw = data && data.state ? data.state : data;
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.games)) throw new Error('bad state');
+      const next = normalizeState(raw);
+      if (!confirm(`要导入这份记录吗？共 ${next.games.length} 盘棋，当前记录会被覆盖。`)) return;
+      state = next;
+      saveState();
+      refreshAll();
+      closeSheet();
+      toast('记录已恢复');
+    } catch (e) {
+      toast('这个文件读不出来，请选导出的 JSON 备份');
+    }
+  }
+
   function openSettings() {
     const stage = AI.stageById(state.stage);
     openSheet(`
@@ -1363,8 +1399,17 @@
         <button class="btn btn-ghost" data-action="stage-picker">调整</button>
       </div>
       <div class="setting-row">
-        <div><b>家庭棋室</b><small>${esc(syncText())}</small></div>
-        <span class="pill">${syncStatus === 'synced' ? '已连接' : '本机'}</span>
+        <div><b>${SYNC_ENABLED ? '家庭棋室' : '记录保存'}</b><small>${esc(syncText())}</small></div>
+        <span class="pill">${SYNC_ENABLED && syncStatus === 'synced' ? '已连接' : '本机'}</span>
+      </div>
+      <div class="setting-row">
+        <div><b>备份记录</b><small>换 iPad 或清理浏览器前，先导出</small></div>
+        <button class="btn btn-ghost" data-action="export-state">导出</button>
+      </div>
+      <div class="setting-row">
+        <div><b>恢复记录</b><small>从备份文件把记录找回来</small></div>
+        <label class="btn btn-ghost" for="import-file">选择文件</label>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
       </div>
       <div class="setting-row">
         <div><b>清空记录</b><small>所有对局、徽章和练习</small></div>
@@ -1558,7 +1603,13 @@
         openResetSheet();
       } else if (act === 'do-reset') {
         resetProgress();
+      } else if (act === 'export-state') {
+        exportState();
       }
+    });
+    $('#sheet-root').addEventListener('change', (e) => {
+      if (e.target.id !== 'import-file') return;
+      importStateFile(e.target.files && e.target.files[0]);
     });
     $('#sheet-root').addEventListener('input', (e) => {
       if (e.target.id !== 'set-name') return;

@@ -958,7 +958,7 @@ p { line-height: 1.6; }
 .setting-row:last-child { border-bottom: 0; }
 .setting-row b { font-size: 13px; }
 .setting-row small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-.setting-row .btn { min-height: 38px; font-size: 12px; padding: 0 12px; }
+.setting-row .btn { min-height: 44px; font-size: 12px; padding: 0 12px; }
 
 .tutorial {
   position: fixed;

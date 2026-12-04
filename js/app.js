@@ -1184,6 +1184,9 @@
     const next = $('#btn-drill-next');
     next.hidden = !D.answered;
     next.textContent = D.i >= 2 ? '完成啦' : '下一题';
+    if (D.answered) {
+      requestAnimationFrame(() => next.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    }
   }
 
   function answerDrill(index) {

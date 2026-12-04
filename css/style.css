@@ -1105,6 +1105,22 @@ p { line-height: 1.6; }
     border-radius: 0;
   }
 }
+
+/* 小屏 / 横屏时把练习页压紧，答完一题不用滚动也能看到「下一题」 */
+@media (max-height: 800px) {
+  #screen-drill .screen-head { padding: 2px 0 8px; }
+  #screen-drill .screen-head h2 { font-size: 20px; }
+  #screen-drill .screen-head p { font-size: 10.5px; }
+  #screen-drill .drill-progress { margin-bottom: 8px; }
+  #screen-drill .drill-card { padding: 12px; border-radius: 20px; }
+  #screen-drill .drill-top { margin-bottom: 5px; }
+  #screen-drill .drill-card h3 { font-size: 14px; line-height: 1.4; min-height: 0; margin-bottom: 8px; }
+  #screen-drill .board-small { max-width: min(250px, 34vh); }
+  #screen-drill .drill-hint { margin-top: 6px; }
+  #screen-drill .drill-feedback { min-height: 40px; margin-top: 2px; font-size: 12px; }
+  #screen-drill #btn-drill-next { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -275,7 +275,8 @@
     { id: 'streak3', name: '三连胜', desc: '连续赢三盘', icon: 'flame', test: (s) => bestStreak(s.games) >= 3 },
     { id: 'stage3', name: '小刺猬关', desc: '来到第 3 关', icon: 'flag', test: (s) => (s.stage || 1) >= 3 },
     { id: 'stage5', name: '七路小勇士', desc: '来到第 5 关', icon: 'map', test: (s) => (s.stage || 1) >= 5 },
-    { id: 'stage8', name: '九路小仙', desc: '来到最后一关', icon: 'crown', test: (s) => (s.stage || 1) >= 8 },
+    { id: 'stage8', name: '九路小仙', desc: '走完九路大考', icon: 'crown', test: (s) => (s.stage || 1) >= 8 },
+    { id: 'stage9', name: '十五路小棋士', desc: '走进 15 路大棋盘', icon: 'map', test: (s) => (s.stage || 1) >= 9 },
     { id: 'review', name: '复盘小达人', desc: '完整看一次复盘', icon: 'eye', test: (s) => (s.reviewed || 0) >= 1 },
     { id: 'drill10', name: '练习小能手', desc: '完成 10 道小挑战', icon: 'target', test: (s) => (s.drillCorrect || 0) >= 10 },
   ];
@@ -485,9 +486,10 @@
         '每天只下 1 盘，但这 1 盘要认真下完。',
       ],
     };
-    const list = base[weakKey] || base.capture;
-    const plan = [list[0], list[1]];
+    const list = (base[weakKey] || base.capture).slice();
     const st = AI.stageById(stage);
+    list[0] = list[0].replace('7 路', `${st.size} 路`);
+    const plan = [list[0], list[1]];
     plan.push(`在「${st.name}」这关再下 2 盘，熟练以后再升级。`);
     return plan;
   }

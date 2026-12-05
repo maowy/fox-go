@@ -96,8 +96,74 @@
       mercy: 0.12,
       mistake: 0.03,
       color: '#B79CE0',
-      desc: '最后的挑战',
+      desc: '九路大考，稳住就能赢',
       tip: '不着急，一手一手想清楚，就是高手的样子。',
+    },
+    {
+      id: 9,
+      name: '小熊猫',
+      size: 15,
+      skill: 0.3,
+      mercy: 0.9,
+      mistake: 0.3,
+      color: '#C9A26B',
+      desc: '大棋盘，先学占角',
+      tip: '15 路棋盘大，先占四个角，再往边上走。',
+    },
+    {
+      id: 10,
+      name: '小考拉',
+      size: 15,
+      skill: 0.44,
+      mercy: 0.7,
+      mistake: 0.2,
+      color: '#8FBF7A',
+      desc: '会守角，也会连接',
+      tip: '占住角以后，在角旁边守一手，别急着跑中间。',
+    },
+    {
+      id: 11,
+      name: '小袋鼠',
+      size: 15,
+      skill: 0.57,
+      mercy: 0.52,
+      mistake: 0.14,
+      color: '#7FC8A9',
+      desc: '会围边，棋盘越下越满',
+      tip: '角是金，边是银。角守住，再往边上长。',
+    },
+    {
+      id: 12,
+      name: '小麒麟',
+      size: 15,
+      skill: 0.7,
+      mercy: 0.35,
+      mistake: 0.09,
+      color: '#F2A25C',
+      desc: '会看整盘棋了',
+      tip: '落子前先看整盘：哪里能吃、哪里会被吃、哪里能围。',
+    },
+    {
+      id: 13,
+      name: '小凤凰',
+      size: 15,
+      skill: 0.82,
+      mercy: 0.2,
+      mistake: 0.05,
+      color: '#B79CE0',
+      desc: '招招有想法，别大意',
+      tip: '不只看眼前一手，想一想对方下一手会下哪里。',
+    },
+    {
+      id: 14,
+      name: '围棋小老师',
+      size: 15,
+      skill: 0.92,
+      mercy: 0.08,
+      mistake: 0.02,
+      color: '#7FB3D5',
+      desc: '最后一关，试试整盘棋',
+      tip: '你已经会下整盘棋了。慢慢想，下出自己喜欢的一手。',
     },
   ];
 
@@ -139,6 +205,27 @@
       }
     }
     return out;
+  }
+
+  // 15 路开局：先占星位/空角，别一上来就钻进中间。
+  function openingPoint(game, color) {
+    if (game.size !== 15 || game.moveNumber >= 6) return -1;
+    const points = [[3, 3], [11, 3], [3, 11], [11, 11], [7, 7]];
+    let best = -1;
+    let bestScore = -1e9;
+    for (const [x, y] of points) {
+      const idx = game.index(x, y);
+      if (game.board[idx] !== 0 || !game.isLegal(idx, color)) continue;
+      let score = (x === 7 && y === 7) ? -1.5 : 3;
+      for (let k = 0; k < game.board.length; k++) {
+        if (game.board[k] === 0) continue;
+        const q = game.coord(k);
+        score += Math.min(10, Math.abs(q.x - x) + Math.abs(q.y - y)) * 0.18;
+      }
+      score += Math.random() * 0.25;
+      if (score > bestScore) { bestScore = score; best = idx; }
+    }
+    return best;
   }
 
   function evaluate(game, i, color, p, terrMap, beforeAtari) {
@@ -236,7 +323,12 @@
     const dc = Math.abs(c.x - cx) + Math.abs(c.y - cy);
     const edge = Math.min(c.x, size - 1 - c.x, c.y, size - 1 - c.y);
     if (game.fillRatio() < 0.45) {
-      if (size >= 9) {
+      if (size >= 13) {
+        if (edge === 0) s -= 4;
+        else if (edge === 1) s -= 1.5;
+        else if (edge === 2 || edge === 3) s += 1.9;
+        else if (edge >= 5) s -= 0.8;
+      } else if (size >= 9) {
         if (edge === 0) s -= 3;
         else if (edge === 1) s -= 1.2;
         else if (edge === 2 || edge === 3) s += 1.1;
@@ -275,6 +367,10 @@
     const p = effectiveParams(stage, mercyOffset);
     const color = game.turn;
     const opp = opponent(color);
+    const opening = openingPoint(game, color);
+    if (opening >= 0) {
+      return { index: opening, pass: false, reason: '先占个角', candidates: 0 };
+    }
     const terrMap = game.score().map;
     const beforeAtari = uniqueGroups(game.atariGroups(color)).filter((g) => g.liberties.length === 1);
 

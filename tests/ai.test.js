@@ -16,7 +16,7 @@ function test(name, fn) {
   }
 }
 
-test('8 个关卡都能正常选点', () => {
+test('所有关卡都能正常选点', () => {
   for (const st of AI.STAGES) {
     const g = new Go.Game(st.size);
     const mv = AI.choose(g, st.id, 0);
@@ -86,6 +86,31 @@ test('高关卡比低关卡强（5 路对照 40 盘）', () => {
   }
   console.log(`      强 AI 胜率 ${strongWins}/40`);
   assert.ok(strongWins >= 24, `强 AI 应该赢多，实际 ${strongWins}/40`);
+});
+
+test('15 路开局先占星位', () => {
+  const g = new Go.Game(15);
+  const mv = AI.choose(g, 9, 0);
+  assert.equal(mv.pass, false);
+  const c = g.coord(mv.index);
+  const stars = [[3, 3], [11, 3], [3, 11], [11, 11]];
+  assert.ok(stars.some(([x, y]) => x === c.x && y === c.y), `首手应占星位，实际 ${mv.index}`);
+});
+
+test('15 路中盘落子合法且不太慢', () => {
+  const g = new Go.Game(15);
+  const moves = [[3, 3], [11, 3], [3, 11], [11, 11], [7, 7], [5, 5], [9, 9], [5, 9]];
+  for (const [x, y] of moves) g.play(g.index(x, y), g.turn);
+  const t0 = Date.now();
+  for (let k = 0; k < 5; k++) {
+    const mv = AI.choose(g, 9, 0);
+    assert.equal(mv.pass, false);
+    assert.ok(g.isLegal(mv.index, g.turn));
+    g.play(mv.index, g.turn);
+  }
+  const per = (Date.now() - t0) / 5;
+  console.log(`      15 路单手 ${per.toFixed(1)}ms`);
+  assert.ok(per < 800, `15 路 AI 太慢: ${per}ms`);
 });
 
 test('落子耗时在可接受范围', () => {

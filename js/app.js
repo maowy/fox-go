@@ -5,6 +5,7 @@
   'use strict';
 
   const { Game, BLACK, WHITE } = Go;
+  const MAX_STAGE = AI.STAGES.length;
   const PARAMS = new URLSearchParams(location.search);
   const DEMO = PARAMS.get('demo') === '1';
   const STORAGE_KEY = 'foxgo.state.v1';
@@ -72,6 +73,7 @@
       drillCorrect: 0,
       reviewed: 0,
       tutorialSeen: false,
+      bigTutorialSeen: false,
       sound: true,
       voice: true,
       createdAt: new Date().toISOString(),
@@ -81,9 +83,9 @@
 
   function normalizeState(raw) {
     const s = Object.assign(defaultState(), raw || {});
-    s.stage = clamp(parseInt(s.stage, 10) || 1, 1, 8);
+    s.stage = clamp(parseInt(s.stage, 10) || 1, 1, MAX_STAGE);
     s.stageWins = Math.max(0, parseInt(s.stageWins, 10) || 0);
-    s.maxStage = clamp(Math.max(s.stage, parseInt(s.maxStage, 10) || 1), 1, 8);
+    s.maxStage = clamp(Math.max(s.stage, parseInt(s.maxStage, 10) || 1), 1, MAX_STAGE);
     s.mercyOffset = clamp(parseInt(s.mercyOffset, 10) || 0, -1, 2);
     s.winStreak = Math.max(0, parseInt(s.winStreak, 10) || 0);
     s.lossStreak = Math.max(0, parseInt(s.lossStreak, 10) || 0);
@@ -92,6 +94,7 @@
     s.drillDays = (s.drillDays && typeof s.drillDays === 'object') ? s.drillDays : {};
     s.drillCorrect = Math.max(0, parseInt(s.drillCorrect, 10) || 0);
     s.reviewed = Math.max(0, parseInt(s.reviewed, 10) || 0);
+    s.bigTutorialSeen = !!s.bigTutorialSeen;
     s.childName = String(s.childName || '小朋友').slice(0, 12);
     return s;
   }
@@ -179,6 +182,7 @@
   }
 
   function needWins(stage) {
+    if (stage >= 9) return 2;
     return stage <= 4 ? 2 : 3;
   }
 
@@ -289,16 +293,17 @@
   function renderHome() {
     const stage = AI.stageById(state.stage);
     const need = needWins(state.stage);
+    const last = state.stage >= MAX_STAGE;
     $('#stage-pill').textContent = `第 ${state.stage} 关`;
     $('#star-count').textContent = String(totalStars());
     $('#stage-orb').textContent = String(state.stage);
     $('#stage-orb').style.background = stage.color;
-    $('#stage-title').textContent = `${stage.size} 路小棋盘`;
+    $('#stage-title').textContent = `${stage.size} 路${stage.size >= 13 ? '大棋盘' : '小棋盘'}`;
     $('#stage-desc').textContent = `和${stage.name}下一盘 · ${stage.desc}`;
     $('#stage-tip').textContent = stage.tip;
-    const pct = state.stage >= 8 ? 100 : clamp((state.stageWins / need) * 100, 0, 100);
+    const pct = last ? 100 : clamp((state.stageWins / need) * 100, 0, 100);
     $('#stage-progress-fill').style.width = `${pct}%`;
-    $('#stage-goal').textContent = state.stage >= 8
+    $('#stage-goal').textContent = last
       ? '最后一关，尽情下吧'
       : `再赢 ${Math.max(0, need - state.stageWins)} 盘升级`;
 
@@ -317,6 +322,7 @@
   function renderStagePath() {
     const path = $('#stage-path');
     if (!path) return;
+    path.classList.toggle('many', AI.STAGES.length > 10);
     path.innerHTML = AI.STAGES.map((s) => {
       const done = s.id < state.stage;
       const current = s.id === state.stage;
@@ -324,12 +330,18 @@
       const inner = done ? icon('check') : String(s.id);
       return `<div class="stage-node ${cls}" title="第 ${s.id} 关 · ${esc(s.name)} · ${s.size} 路">${inner}</div>`;
     }).join('');
+    requestAnimationFrame(() => {
+      const cur = path.querySelector('.stage-node.current');
+      if (!cur) return;
+      path.scrollLeft = cur.offsetLeft - path.clientWidth / 2 + cur.offsetWidth / 2;
+    });
   }
 
   // ---------- 棋盘渲染 ----------
   function starPoints(size) {
     if (size === 5) return [[2, 2]];
     if (size === 7) return [[2, 2], [4, 2], [2, 4], [4, 4]];
+    if (size === 15) return [[3, 3], [11, 3], [3, 11], [11, 11], [7, 7]];
     return [[2, 2], [6, 2], [4, 4], [2, 6], [6, 6]];
   }
 
@@ -384,21 +396,24 @@
     container.classList.toggle('interactive', !opts.disabled);
   }
 
-  function makeMini(container, stones, marks, caption) {
+  function makeMini(container, stones, marks, caption, size, markMode) {
     if (!container) return;
-    const g = Game.fromSetup(5, stones, BLACK);
+    size = size || 5;
+    const g = Game.fromSetup(size, stones, BLACK);
     const opts = { disabled: true };
+    const cell = 100 / size;
+    const cls = `mini-board${size === 15 ? ' mini-15' : ''}`;
     if (marks && marks.length) {
       // 只画标记，不画落子提示
       const atari = new Set();
-      container.innerHTML = `<div class="mini-board">${boardMarkup(g, { disabled: true, atari })}${marks.map((i) => {
-        const x = i % 5;
-        const y = (i / 5) | 0;
-        return `<span class="mini-mark" style="left:${(x + 0.5) * 20}%;top:${(y + 0.5) * 20}%"></span>`;
+      container.innerHTML = `<div class="${cls}">${boardMarkup(g, { disabled: true, atari })}${marks.map((i) => {
+        const x = i % size;
+        const y = (i / size) | 0;
+        return `<span class="mini-mark${markMode === 'dot' ? ' mini-dot' : ''}" style="left:${(x + 0.5) * cell}%;top:${(y + 0.5) * cell}%"></span>`;
       }).join('')}</div><div class="mini-caption">${esc(caption || '')}</div>`;
       return;
     }
-    container.innerHTML = `<div class="mini-board">${boardMarkup(g, opts)}</div><div class="mini-caption">${esc(caption || '')}</div>`;
+    container.innerHTML = `<div class="${cls}">${boardMarkup(g, opts)}</div><div class="mini-caption">${esc(caption || '')}</div>`;
   }
 
   // ---------- 对局 ----------
@@ -419,8 +434,12 @@
   }
 
   function startGame() {
-    closeOverlays();
     const stage = AI.stageById(state.stage);
+    if (stage.size >= 13 && !state.bigTutorialSeen && PARAMS.get('tutorial') !== '0') {
+      openTutorial(0, true, 'big');
+      return;
+    }
+    closeOverlays();
     G = {
       game: new Game(stage.size),
       stageId: state.stage,
@@ -439,7 +458,7 @@
     };
     pushSnapshot();
     showScreen('game');
-    setCoach('你执黑棋，先下。点一个空点试试。', 'info', true);
+    setCoach(stage.size >= 13 ? '你执黑棋，先下。15 路棋盘大，先占一个角上的星位。' : '你执黑棋，先下。点一个空点试试。', 'info', true);
     renderGame();
   }
 
@@ -493,6 +512,8 @@
 
   function renderGame() {
     if (!G) return;
+    const frame = $('#game-board') && $('#game-board').closest('.board-frame');
+    if (frame) frame.classList.toggle('big-board', G.game.size >= 13);
     const turnChip = $('#turn-chip');
     const disabled = G.thinking || G.finished || G.game.turn !== BLACK;
     if (turnChip) {
@@ -727,7 +748,7 @@
       state.winStreak += 1;
       state.lossStreak = 0;
       state.stageWins += 1;
-      if (state.stageWins >= needWins(state.stage) && state.stage < 8) {
+      if (state.stageWins >= needWins(state.stage) && state.stage < MAX_STAGE) {
         state.stage += 1;
         state.maxStage = Math.max(state.maxStage, state.stage);
         state.stageWins = 0;
@@ -965,7 +986,7 @@
   function renderProgress() {
     const stage = AI.stageById(state.stage);
     const need = needWins(state.stage);
-    const pct = state.stage >= 8 ? 100 : clamp((state.stageWins / need) * 100, 0, 100);
+    const pct = state.stage >= MAX_STAGE ? 100 : clamp((state.stageWins / need) * 100, 0, 100);
     const stars = totalStars();
     $('#level-card').innerHTML = `
       <div class="level-top">
@@ -976,7 +997,7 @@
         <div class="level-stars">${icon('star')} ${stars}</div>
       </div>
       <div class="level-progress"><i style="width:${pct}%"></i></div>
-      <div class="level-note">${state.stage >= 8 ? '已经在最后一关啦，试着下完整盘棋。' : `再赢 ${Math.max(0, need - state.stageWins)} 盘，就能去见新的小动物。`}</div>`;
+      <div class="level-note">${state.stage >= MAX_STAGE ? '已经在最后一关啦，试着下完整盘棋。' : `再赢 ${Math.max(0, need - state.stageWins)} 盘，就能去见新的小动物。`}</div>`;
 
     const skills = Coach.computeSkills(state.games);
     $('#skills-note').textContent = state.games.length ? '最近 12 盘' : '先下几盘，就有数据啦';
@@ -1265,33 +1286,86 @@
       caption: '这 2 个空点，是黑棋的地',
     },
   ];
+
+  const BIG_TUTORIAL = [
+    {
+      title: '大棋盘，先占角',
+      text: '15 路棋盘很大。先占四个角的星位，角上最容易围出地，这叫「金角」。',
+      stones: [
+        { index: 48, color: BLACK }, { index: 56, color: BLACK },
+        { index: 168, color: BLACK }, { index: 176, color: BLACK },
+        { index: 112, color: WHITE },
+      ],
+      marks: [48, 56, 168, 176, 112],
+      caption: '四个角 + 天元，都是星位',
+      size: 15,
+    },
+    {
+      title: '占住角，再守一手',
+      text: '占到角以后，在角旁边再下一手，把角守住。不要急着跑到棋盘中间。',
+      stones: [
+        { index: 168, color: BLACK }, { index: 170, color: BLACK },
+        { index: 56, color: WHITE },
+      ],
+      marks: [168, 170],
+      caption: '黑棋先占 D4，再在 F4 守角',
+      size: 15,
+    },
+    {
+      title: '两块棋，手拉手',
+      text: '自己的两块棋连起来，气更多，也不容易被吃。看到中间的空点了吗？',
+      stones: [
+        { index: 110, color: BLACK }, { index: 112, color: BLACK },
+        { index: 96, color: WHITE }, { index: 126, color: WHITE },
+      ],
+      marks: [111],
+      markMode: 'dot',
+      caption: '点中间，把两块黑棋连起来',
+      size: 15,
+    },
+  ];
   let tutStep = 0;
   let tutThenGame = false;
+  let tutKind = 'basic';
 
-  function openTutorial(start, thenGame) {
-    tutStep = clamp(start || 0, 0, TUTORIAL.length - 1);
+  function tutorialList() {
+    return tutKind === 'big' ? BIG_TUTORIAL : TUTORIAL;
+  }
+
+  function openTutorial(start, thenGame, kind) {
+    tutKind = kind === 'big' ? 'big' : 'basic';
+    const list = tutorialList();
+    tutStep = clamp(start || 0, 0, list.length - 1);
     tutThenGame = !!thenGame;
     $('#tutorial').classList.remove('hidden');
     renderTutorial();
   }
 
   function renderTutorial() {
-    const t = TUTORIAL[tutStep];
-    $('#tut-count').textContent = `${tutStep + 1} / ${TUTORIAL.length}`;
+    const list = tutorialList();
+    const t = list[tutStep];
+    $('#tut-count').textContent = `${tutStep + 1} / ${list.length}`;
     $('#tut-title').textContent = t.title;
     $('#tut-text').textContent = t.text;
-    makeMini($('#tut-demo'), t.stones, t.marks, t.caption);
-    $('#tut-next').textContent = tutStep >= TUTORIAL.length - 1 ? (tutThenGame ? '开始下棋' : '知道啦') : '下一课';
+    $('#tut-demo').classList.toggle('tut-demo-big', tutKind === 'big');
+    makeMini($('#tut-demo'), t.stones, t.marks, t.caption, t.size || 5, t.markMode);
+    $('#tut-next').textContent = tutStep >= list.length - 1 ? (tutThenGame ? '开始下棋' : '知道啦') : '下一课';
   }
 
   function closeTutorial() {
     $('#tutorial').classList.add('hidden');
-    state.tutorialSeen = true;
+    if (tutKind === 'big') {
+      state.bigTutorialSeen = true;
+      state.tutorialSeen = true;
+    } else {
+      state.tutorialSeen = true;
+    }
     saveState();
   }
 
   function tutorialNext() {
-    if (tutStep < TUTORIAL.length - 1) {
+    const list = tutorialList();
+    if (tutStep < list.length - 1) {
       tutStep += 1;
       renderTutorial();
       return;
@@ -1456,6 +1530,7 @@
     state.sound = keepSound;
     state.voice = keepVoice;
     state.tutorialSeen = true;
+    state.bigTutorialSeen = false;
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* 忽略 */ }
     saveState();
     closeOverlays();
@@ -1591,7 +1666,7 @@
       } else if (act === 'stage-picker') {
         openStageSheet();
       } else if (act === 'set-stage') {
-        const id = clamp(parseInt(action.dataset.stage, 10) || 1, 1, 8);
+        const id = clamp(parseInt(action.dataset.stage, 10) || 1, 1, MAX_STAGE);
         state.stage = id;
         state.maxStage = Math.max(state.maxStage, id);
         state.stageWins = 0;
@@ -1770,7 +1845,8 @@
     } else {
       showScreen('home');
     }
-    if (!state.tutorialSeen && !target && PARAMS.get('tutorial') !== '0') {
+    const firstStage = AI.stageById(state.stage);
+    if (!state.tutorialSeen && firstStage.size < 13 && !target && PARAMS.get('tutorial') !== '0') {
       setTimeout(() => openTutorial(0, true), 500);
     }
     pullServer();

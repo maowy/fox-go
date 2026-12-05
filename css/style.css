@@ -292,11 +292,16 @@ p { line-height: 1.6; }
 .stage-path {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px;
+  justify-content: flex-start;
+  gap: 6px;
   padding: 18px 4px 12px;
   position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.stage-path::-webkit-scrollbar { display: none; }
 .stage-path::before {
   content: "";
   position: absolute;
@@ -334,6 +339,20 @@ p { line-height: 1.6; }
   color: var(--ink);
   font-size: 13px;
   box-shadow: 0 0 0 4px rgba(246, 195, 76, 0.25);
+}
+.stage-path.many { gap: 4px; }
+.stage-path.many .stage-node { width: 30px; height: 30px; font-size: 12px; border-width: 2px; }
+.stage-path.many .stage-node svg { width: 15px; height: 15px; }
+.stage-path.many .stage-node.current { width: 38px; height: 38px; font-size: 13px; }
+@media (max-width: 430px) {
+  .stage-path.many { gap: 2px; }
+  .stage-path.many .stage-node { width: 22px; height: 22px; font-size: 10px; border-width: 1.5px; }
+  .stage-path.many .stage-node svg { width: 11px; height: 11px; }
+  .stage-path.many .stage-node.current { width: 30px; height: 30px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .stage-path.many .stage-node { width: 21px; height: 21px; }
+  .stage-path.many .stage-node.current { width: 28px; height: 28px; }
 }
 .stage-node.current::after {
   content: "";
@@ -416,6 +435,7 @@ p { line-height: 1.6; }
   margin: 0 auto;
   flex: none;
 }
+.board-frame.big-board { max-width: 540px; }
 .board {
   position: relative;
   width: 100%;
@@ -990,6 +1010,7 @@ p { line-height: 1.6; }
 .tutorial-card h2 { font-size: 20px; margin: 2px 0 8px; }
 .tutorial-card p { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 12px; }
 .tut-demo { height: 148px; display: grid; place-items: center; margin-bottom: 8px; }
+.tut-demo.tut-demo-big { height: 210px; }
 .tutorial-card .btn { margin-bottom: 4px; }
 
 .toast {
@@ -1038,13 +1059,17 @@ p { line-height: 1.6; }
 .mini-stone.white { background: radial-gradient(circle at 35% 30%, #fff, #ddd3c1 70%); border: 1px solid #c9bca7; }
 .mini-mark {
   position: absolute;
+  z-index: 3;
   width: 34%;
   height: 34%;
   border: 2.5px dashed #e39b14;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  animation: hintPulse 1.2s ease-in-out infinite;
+  animation: miniMarkPulse 1.2s ease-in-out infinite;
 }
+.mini-board.mini-15 { width: 200px; }
+.mini-board.mini-15 .mini-mark { width: 13%; height: 13%; border-width: 2px; }
+.mini-board.mini-15 .mini-mark.mini-dot { width: 8%; height: 8%; border: 0; background: #e39b14; box-shadow: 0 0 0 3px rgba(227, 155, 20, 0.25); }
 .mini-caption { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 7px; font-weight: 700; }
 
 /* ---------- 动效 ---------- */
@@ -1052,6 +1077,7 @@ p { line-height: 1.6; }
 @keyframes popIn { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes warnPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.06); } }
 @keyframes hintPulse { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes miniMarkPulse { 0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.65; } 50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } }
 @keyframes slowSpin { to { transform: rotate(360deg); } }
 @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(3deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
 @keyframes starPop { 0% { transform: scale(0.2) rotate(-18deg); opacity: 0; } 70% { transform: scale(1.18) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
